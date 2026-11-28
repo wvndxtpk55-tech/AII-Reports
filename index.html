@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A.I.I | نظام إنشاء التقارير</title>
+<style>
+:root{--navy:#07152c;--navy2:#0c2344;--gold:#d6b45c;--paper:#fff;--ink:#172033;--muted:#aab7ca}
+*{box-sizing:border-box}body{margin:0;background:#081326;color:#f4f6fb;font-family:Tahoma,Arial,sans-serif}
+header{padding:24px clamp(16px,4vw,48px);background:linear-gradient(110deg,#071326,#112c50);border-bottom:1px solid #344866;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{font-weight:bold;letter-spacing:2px;color:var(--gold);font-size:18px}.sub{color:#aebbd0;font-size:12px;margin-top:7px}
+.wrap{max-width:1400px;margin:auto;padding:26px 18px;display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:22px}
+.panel{background:#0e1d35;border:1px solid #2b405f;border-radius:12px;padding:22px;box-shadow:0 15px 40px #0003}
+h2{font-size:18px;margin:0 0 18px;color:#f0d58b}.field{margin-bottom:14px}label{display:block;font-size:12px;color:#c6d0df;margin-bottom:7px}
+input,select,textarea{width:100%;border:1px solid #3b506f;background:#09162a;color:#fff;padding:12px;border-radius:7px;font:14px Tahoma,Arial}input[type=file]{padding:10px;background:#102440;border:1px dashed #7186a5;cursor:pointer}input[type=file]::file-selector-button{background:#d6b45c;color:#101b2d;border:0;border-radius:5px;padding:9px 12px;margin-inline-end:10px;font-weight:bold;cursor:pointer}
+textarea{min-height:95px;resize:vertical}input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer;font-family:inherit}
+.primary{background:var(--gold);color:#111d30}.secondary{background:#203957;color:#fff;border:1px solid #49617f}
+.hint{font-size:11px;color:#98a9c2;line-height:1.7}
+.preview-shell{background:#dce2eb;border-radius:10px;padding:18px;overflow:auto}
+.paper{background:#fff;color:#172033;max-width:850px;min-height:1050px;margin:auto;padding:48px 55px;box-shadow:0 5px 25px #0002}
+.paper-head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #c4a34e;padding-bottom:18px;margin-bottom:25px}
+.seal{border:2px solid #b89a4e;color:#9a7c31;padding:13px;border-radius:50%;font-weight:bold}
+.paper h1{text-align:center;font-size:22px;margin:20px 0 7px}.paper .type{text-align:center;color:#8a7134;font-size:12px;margin-bottom:28px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f3f5f8;padding:14px;margin:18px 0;font-size:12px}
+.meta b{color:#43536b}.paper h3{font-size:14px;color:#263b59;border-bottom:1px solid #d6dce5;padding-bottom:8px;margin:23px 0 10px}
+.paper p{font-size:13px;line-height:2;white-space:pre-wrap;margin:0}.signature{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:55px;font-size:12px}.sigline{border-top:1px solid #9ca7b5;padding-top:9px;margin-top:35px}
+.evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.evidence .evidence-card{border:1px solid #cbd3df;background:#f8fafc;padding:8px;border-radius:9px;break-inside:avoid;page-break-inside:avoid;box-shadow:0 2px 7px #15243a12}
+.evidence img{display:block;width:100%;height:170px;object-fit:contain;background:#e9edf3;border:1px solid #d7dde6;border-radius:5px}
+.evidence .ev-caption{font-size:10px;color:#526176;text-align:center;padding:7px 2px 1px;font-weight:bold}
+.incident-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.incident-gallery .incident-card{border:1px solid #cbd3df;background:#f8fafc;padding:9px;border-radius:9px;break-inside:avoid;page-break-inside:avoid}
+.incident-gallery img{display:block;width:100%;height:210px;object-fit:contain;background:#e9edf3;border:1px solid #d7dde6;border-radius:5px}
+.incident-gallery .incident-caption{font-size:11px;color:#43536b;text-align:center;padding:8px 2px 1px;font-weight:bold}
+.incident-gallery:empty{display:none}
+.evidence.layout-large{grid-template-columns:1fr}
+.evidence.layout-large img{height:300px}
+.evidence.layout-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.evidence.layout-two img{height:190px}
+.evidence.layout-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evidence.layout-four img{height:135px}
+.evidence.layout-cards .evidence-card{border-top:3px solid #b89a4e}
+@media print{.evidence .evidence-card{box-shadow:none}}
+.foot{border-top:1px solid #d6dce5;margin-top:50px;padding-top:12px;color:#7a8493;font-size:10px;display:flex;justify-content:space-between}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:14px 10px;gap:14px}.panel{padding:16px}.paper{padding:24px 16px;min-height:auto}.grid2{grid-template-columns:1fr 1fr}.preview-shell{padding:8px}}@media(max-width:520px){header{padding:16px;display:block}.header-sub{margin-top:8px}.grid2{grid-template-columns:1fr}.paper-head{gap:10px}.paper h1{font-size:18px}.meta{grid-template-columns:1fr 1fr;gap:8px;padding:10px}.incident-gallery,.evidence{grid-template-columns:1fr}.incident-gallery img,.evidence img{height:190px}.actions button{width:100%}}
+@media print{body{background:white}.no-print,header,.wrap>.panel:first-child{display:none!important}.wrap{display:block;padding:0;max-width:none}.preview-shell{padding:0;background:white}.paper{box-shadow:none;max-width:none;min-height:auto;padding:18mm 17mm}.paper h1{font-size:20px}@page{size:A4;margin:0}}
+</style></head>
+<body>
+<header><div><div class="brand">A.I.I — INTELLIGENCE & INVESTIGATION</div><div class="sub">نظام إعداد التقارير الإدارية والأمنية | GTA V ROLEPLAY</div></div><div class="sub">REPORT MANAGEMENT SYSTEM · V1.0</div></header>
+<main class="wrap">
+<section class="panel no-print">
+<h2>إنشاء تقرير جديد</h2>
+<div class="field"><label>عنوان التقرير</label><input id="title" value="تقرير إداري بشأن واقعة"></div>
+<div class="grid2">
+<div class="field"><label>نوع التقرير</label><select id="type"><option>تقرير أمني</option><option>تقرير إداري</option><option>تقرير ميداني</option><option>تقرير تحقيق</option><option>تقرير حادثة</option></select></div>
+<div class="field"><label>رقم التقرير</label><input id="number" value="AII-2026-001"></div>
+<div class="field"><label>التاريخ</label><input id="date" type="date"></div>
+<div class="field"><label>درجة السرية</label><select id="secret"><option>سري</option><option>سري للغاية</option><option>داخلي</option><option>عام</option></select></div>
+</div>
+<div class="field"><label>الجهة الموجّه إليها</label><input id="to" placeholder="مثال: رئيس قطاع A.I.I"></div>
+<div class="grid2">
+<div class="field"><label>مُعدّ التقرير</label><input id="author" placeholder="الاسم والرتبة"></div>
+<div class="field"><label>الموقع</label><input id="location" placeholder="موقع الواقعة"></div>
+</div>
+<div class="field"><label>الموضوع / ملخص الواقعة</label><textarea id="summary" placeholder="اكتب ملخصاً واضحاً..."></textarea></div>
+<div class="field"><label>تفاصيل التقرير</label><textarea id="details" placeholder="اكتب التسلسل الزمني والتفاصيل..."></textarea></div>
+<div class="field"><label>الإجراءات المتخذة</label><textarea id="actions" placeholder="اذكر الإجراءات التي تم اتخاذها..."></textarea></div>
+<div class="field"><label>التوصيات والنتائج</label><textarea id="recommend" placeholder="اكتب التوصيات أو النتيجة النهائية..."></textarea></div>
+<div class="grid2">
+<div class="field"><label>اسم المسؤول / المعتمد</label><input id="approver" placeholder="الاسم والرتبة"></div>
+<div class="field"><label>تنسيق عرض الصور في PDF</label><select id="image-layout"><option value="cards">بطاقات أدلة بإطار رسمي</option><option value="large">صورة كبيرة لكل سطر</option><option value="two">صورتان جنباً إلى جنب</option><option value="four">شبكة أربع صور</option></select></div>
+</div>
+<div class="field"><label>صور الواقعة وموقع الحادث</label><input id="incident-files" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" multiple><div class="hint" id="incident-status">لم يتم اختيار صور بعد.</div></div>
+<div class="field"><label>صور الأدلة والمرفقات</label><input id="files" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" multiple><div class="hint" id="evidence-status">لم يتم اختيار صور بعد.</div></div>
+<p class="hint">اختر الصور من مكتبة الصور أو تطبيق الملفات. بعد الاختيار انتظر ظهورها في المعاينة قبل تصدير PDF. على iPhone افتح الملف في Safari مباشرة، وليس في معاينة تطبيق «الملفات». تُعرض الصور في التقرير وتُطبع معه.</p>
+<div class="actions"><button class="primary" onclick="update()">تحديث المعاينة</button><button class="primary" onclick="printReport()">تصدير PDF / طباعة</button><button class="secondary" onclick="resetForm()">تفريغ النموذج</button></div>
+</section>
+<section class="preview-shell">
+<article class="paper" id="paper">
+<div class="paper-head"><div><strong style="color:#263b59">A.I.I</strong><div style="font-size:10px;color:#77849a;margin-top:5px">إدارة الاستخبارات والتحقيقات</div></div><div class="seal">AII</div><div style="text-align:left;font-size:10px;color:#7a8493">OFFICIAL DOCUMENT<br>DOCUMENT CONTROL</div></div>
+<h1 id="p-title">تقرير إداري بشأن واقعة</h1><div class="type" id="p-type">تقرير أمني</div>
+<div class="meta">
+<div><b>رقم التقرير:</b> <span id="p-number">AII-2026-001</span></div><div><b>التاريخ:</b> <span id="p-date">—</span></div>
+<div><b>درجة السرية:</b> <span id="p-secret">سري</span></div><div><b>الموقع:</b> <span id="p-location">—</span></div>
+<div><b>إلى:</b> <span id="p-to">—</span></div><div><b>إعداد:</b> <span id="p-author">—</span></div>
+</div>
+<h3>أولاً: الموضوع وملخص الواقعة</h3><p id="p-summary">يُدرج ملخص الواقعة هنا.</p>
+<h3>ثانياً: تفاصيل التقرير</h3><p id="p-details">تُدرج تفاصيل التقرير هنا.</p>
+<h3>ثالثاً: الإجراءات المتخذة</h3><p id="p-actions">تُدرج الإجراءات هنا.</p>
+<h3>رابعاً: النتائج والتوصيات</h3><p id="p-recommend">تُدرج النتائج والتوصيات هنا.</p>
+<h3>خامساً: الصور التوثيقية للواقعة</h3><div id="p-incident-photos" class="incident-gallery"></div>
+<h3>سادساً: الأدلة والمرفقات</h3><div id="p-evidence" class="evidence"><span style="font-size:12px;color:#8993a2">لا توجد أدلة مضافة.</span></div>
+<div class="signature"><div>مُعدّ التقرير<div class="sigline" id="p-sign-author">الاسم والتوقيع</div></div><div>اعتماد المسؤول<div class="sigline" id="p-approver">الاسم والتوقيع</div></div></div>
+<div class="foot"><span>A.I.I — وثيقة داخلية</span><span id="p-foot">AII-2026-001</span><span>نهاية التقرير</span></div>
+</article></section></main>
+<script>
+const ids=['title','type','number','date','secret','to','author','location','summary','details','actions','recommend','approver'];
+function val(id){return document.getElementById(id).value.trim()||'—'}
+function update(){
+ const map={title:'p-title',type:'p-type',number:'p-number',date:'p-date',secret:'p-secret',to:'p-to',author:'p-author',location:'p-location',summary:'p-summary',details:'p-details',actions:'p-actions',recommend:'p-recommend',approver:'p-approver'};
+ ids.forEach(id=>document.getElementById(map[id]).textContent=val(id));
+ document.getElementById('p-foot').textContent=val('number');
+ const date=val('date');document.getElementById('p-date').textContent=date==='—'?'—':new Date(date+'T00:00:00').toLocaleDateString('ar');
+}
+function setEvidenceLayout(){
+ const box=document.getElementById('p-evidence');
+ box.className='evidence layout-'+document.getElementById('image-layout').value;
+}
+document.getElementById('image-layout').addEventListener('change',setEvidenceLayout);
+function readImage(file){
+ return new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));
+   reader.readAsDataURL(file);
+ });
+}
+async function renderIncidentPhotos(files){
+ const box=document.getElementById('p-incident-photos');
+ const status=document.getElementById('incident-status');
+ box.innerHTML='';
+ const chosen=[...files].filter(f=>f.type.startsWith('image/'));
+ status.textContent=chosen.length?`تم اختيار ${chosen.length} صورة للواقعة.`:'لم يتم اختيار صور بعد.';
+ for(let index=0;index<chosen.length;index++){
+   try{
+     const src=await readImage(chosen[index]);
+     const card=document.createElement('div');card.className='incident-card';
+     const img=document.createElement('img');img.alt='صورة الواقعة رقم '+(index+1);img.src=src;
+     const caption=document.createElement('div');caption.className='incident-caption';
+     caption.textContent='صورة توثيقية للواقعة رقم '+String(index+1).padStart(2,'0');
+     card.appendChild(img);card.appendChild(caption);box.appendChild(card);
+   }catch(err){status.textContent='تعذر تحميل إحدى الصور. جرّب صورة بصيغة JPG أو PNG.';}
+ }
+}
+document.getElementById('incident-files').addEventListener('change',e=>renderIncidentPhotos(e.target.files));
+document.getElementById('files').addEventListener('change',async e=>{
+ const box=document.getElementById('p-evidence');
+ const status=document.getElementById('evidence-status');
+ box.innerHTML='';setEvidenceLayout();
+ const chosen=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+ status.textContent=chosen.length?`تم اختيار ${chosen.length} صورة للأدلة.`:'لم يتم اختيار صور بعد.';
+ for(let index=0;index<chosen.length;index++){
+   try{
+     const src=await readImage(chosen[index]);
+     const card=document.createElement('div');card.className='evidence-card';
+     const img=document.createElement('img');img.alt='الدليل رقم '+(index+1);img.src=src;
+     const caption=document.createElement('div');caption.className='ev-caption';caption.textContent='الدليل المصور رقم '+String(index+1).padStart(2,'0');
+     card.appendChild(img);card.appendChild(caption);box.appendChild(card);
+   }catch(err){status.textContent='تعذر تحميل إحدى الصور. جرّب صورة بصيغة JPG أو PNG.';}
+ }
+ if(!chosen.length)box.textContent='لا توجد أدلة مضافة.';
+});
+async function printReport(){
+ const imgs=[...document.querySelectorAll('#p-incident-photos img,#p-evidence img')];
+ await Promise.all(imgs.map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+ window.print();
+}
+function resetForm(){if(confirm('هل تريد تفريغ جميع البيانات؟')){document.querySelectorAll('input:not([type=file]),textarea').forEach(x=>x.value='');document.getElementById('files').value='';document.getElementById('incident-files').value='';document.getElementById('incident-status').textContent='لم يتم اختيار صور بعد.';document.getElementById('evidence-status').textContent='لم يتم اختيار صور بعد.';document.getElementById('p-incident-photos').innerHTML='';document.getElementById('p-evidence').textContent='لا توجد أدلة مضافة.';update()}}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);setEvidenceLayout();update();
+</script></body></html>
